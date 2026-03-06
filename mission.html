@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사원 말고 OO? | MZ Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbitron:wght@700&family=Pretendard:wght@400;800&display=swap');
+
+        :root {
+            --neon-blue: #00d2ff;
+            --deep-blue: #0041ff;
+            --black: #121212;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--black);
+            background-image: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #121212 100%);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; color: var(--white);
+        }
+
+        .game-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            padding: 40px; border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.2);
+            width: 100%; max-width: 400px; text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1.main-title { 
+            font-family: 'Black Han Sans', sans-serif; 
+            color: var(--neon-blue); 
+            font-size: 3rem; 
+            margin: 0 0 20px 0;
+            text-shadow: 3px 3px 0px var(--deep-blue);
+        }
+
+        .step { display: none; }
+        .step.active { display: block; animation: slideUp 0.4s ease-out; }
+
+        .question-text { font-weight: 800; font-size: 1.2rem; margin-bottom: 25px; line-height: 1.4; }
+
+        input, textarea {
+            width: 100%; padding: 15px; margin-bottom: 20px;
+            border: none; border-bottom: 2px solid var(--neon-blue);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white); font-size: 1rem; box-sizing: border-box; 
+            outline: none; border-radius: 8px 8px 0 0;
+        }
+
+        button {
+            background: var(--neon-blue); color: var(--black); border: none;
+            padding: 18px; border-radius: 12px; font-size: 1.2rem;
+            font-weight: 900; cursor: pointer; width: 100%;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .quote-card {
+            background: var(--white); color: var(--black);
+            padding: 25px; border-radius: 15px; margin: 20px 0;
+            font-size: 1.1rem; font-weight: 700;
+            transform: rotate(-1deg); box-shadow: 8px 8px 0px var(--deep-blue);
+            word-break: keep-all; line-height: 1.6;
+        }
+
+        .meme-img { width: 100%; border-radius: 15px; margin-top: 20px; border: 2px solid var(--neon-blue); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        #hidden_iframe { display: none; }
+    </style>
+</head>
+<body>
+
+<iframe name="hidden_iframe" id="hidden_iframe"></iframe>
+
+<div class="game-box">
+    <form id="gform" action="https://docs.google.com/forms/d/e/1FAIpQLSelAVX4Skcrf3NXLpqy_aYZBqZZqzu8nbuc6eTzx3e49MEDcw/formResponse" method="POST" target="hidden_iframe">
+        
+        <div id="step0" class="step active">
+            <h1 class="main-title">WHO ARE YOU?</h1>
+            <p class="question-text">본격적인 부캐 찾기 전,<br>이름과 소속 팀을 적어주세요!</p>
+            <input type="text" name="entry.593339026" id="userName" placeholder="이름 / 소속 팀" required>
+            <button type="button" onclick="goStep(0, 1)">NEXT STEP</button>
+        </div>
+
+        <div id="step1" class="step">
+            <h1 class="main-title">사원 말고<br>OO?</h1>
+            <p class="question-text">따분한 '사원' 말고,<br>불리고 싶은 힙한 직책명은?</p>
+            <input type="text" name="entry.465273789" id="nickname" placeholder="예: 프로, 매니저" required>
+            <button type="button" onclick="goStep(1, 2)">NEXT STEP</button>
+        </div>
+
+        <div id="step2" class="step">
+            <h1 class="main-title">WHY OO?</h1>
+            <p class="question-text"><span id="displayNick" style="color:var(--neon-blue);"></span>(이)라고<br>불리고 싶은 폼 미친 이유는?</p>
+            <textarea name="entry.235230337" id="reason" rows="3" placeholder="내 진심을 보여줄게..." required></textarea>
+            <button type="submit" onclick="showResult()">GET MY VIBE</button>
+        </div>
+    </form>
+
+    <div id="result-screen" class="step">
+        <p style="font-family:'Orbitron'; color:var(--neon-blue); margin:0;">[ MISSION CLEAR ]</p>
+        <h1 id="finalNick" class="main-title" style="font-size: 2.2rem; margin:10px 0;"></h1>
+        <div class="quote-card"><span id="dailyQuote"></span></div>
+        <img id="memeImg" src="" alt="강아지 짤" class="meme-img">
+        <p style="color: var(--neon-blue); font-weight: 800; margin-top: 15px;">전송 완료! 당신의 폼은 미쳤습니다. 🔥</p>
+    </div>
+</div>
+
+<script>
+    const quotes = [
+        "직급은 껍데기일 뿐. 당신의 바이브가 정답입니다! ✨",
+        "남들이 만든 기준에 너를 가두지 마. 네가 정한 그 이름이 브랜드야! 💪",
+        "어제보다 나은 오늘의 당신, 이미 압도적입니다! 🔥",
+        "너는 부품이 아니라 이 판을 흔드는 Game Changer야! 🌟"
+    ];
+
+    function goStep(current, next) {
+        const inputId = (current === 0) ? 'userName' : 'nickname';
+        const val = document.getElementById(inputId).value.trim();
+        if(!val) return alert('빈칸을 채워주세요! 😎');
+
+        if(current === 1) document.getElementById('displayNick').innerText = `[${val}]`;
+        document.getElementById('step' + current).style.display = 'none';
+        document.getElementById('step' + next).style.display = 'block';
+        document.getElementById('step' + next).classList.add('active');
+    }
+
+    function showResult() {
+        const reason = document.getElementById('reason').value.trim();
+        if(!reason) return alert('이유까지 적어야 갓벽한 마무리! 🐾');
+
+        document.getElementById('gform').style.display = 'none';
+        document.getElementById('finalNick').innerText = document.getElementById('nickname').value;
+        document.getElementById('dailyQuote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+        
+        fetch('https://dog.ceo/api/breeds/image/random')
+            .then(res => res.json())
+            .then(data => { document.getElementById('memeImg').src = data.message; });
+
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('result-screen').classList.add('active');
+        return true;
+    }
+</script>
+
+</body>
+</html>
